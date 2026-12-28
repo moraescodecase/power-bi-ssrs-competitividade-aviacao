@@ -111,7 +111,7 @@ Valor Médio da Tarifa = DIVIDE ( [Valor Faturado], [Quantidade de Clientes] )
 | `scripts/` | Carga no SQL Server e geração dos relatórios, em PowerShell |
 | `tests/` | Verificações da carga, do relatório e das medidas DAX |
 | `dados/` | Microdados da ANAC e cadastros |
-| `prints/` | Capturas de tela de cada etapa |
+| `prints/`, `assets/` | Capturas de tela de cada etapa e logotipos |
 | `docs/` | Gráficos deste README e o script que os gera |
 
 ## Como executar
