@@ -1,200 +1,142 @@
-# Inteligência Competitiva no Setor Aéreo Brasileiro (Dados Públicos ANAC): Data Mart SQL Server, Relatório Paginado SSRS e Dashboard + Storytelling no Power BI
+# Competitividade no setor aéreo brasileiro (ANAC, 2024)
 
-![Power BI](https://img.shields.io/badge/Microsoft_Power_BI-Star_Schema_%26_DAX-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
-![SSRS](https://img.shields.io/badge/SSRS-Relat%C3%B3rio_Paginado_(.rdl)-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)
-![SQL Server](https://img.shields.io/badge/SQL_Server-Data_Mart_Avia%C3%A7%C3%A3o-CC2927?style=for-the-badge&logo=microsoftsqlserver&logoColor=white)
-![ANAC](https://img.shields.io/badge/Dados_P%C3%BAblicos-ANAC_(Jan--Mai_2024)-16A34A?style=for-the-badge)
+![Power BI](https://img.shields.io/badge/Power%20BI-DAX-F2C811?logo=powerbi&logoColor=black)
+![SSRS](https://img.shields.io/badge/Relat%C3%B3rio-SSRS-0078D4)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-2019%2B-CC2927?logo=microsoftsqlserver&logoColor=white)
+![Dados](https://img.shields.io/badge/Dados%20p%C3%BAblicos-ANAC-16A34A)
 
-> Plataforma ponta a ponta de **Business Intelligence e Inteligência Competitiva para Aviação Comercial** construída sobre **mais de 83 MB de microdados reais de tarifas aéreas domésticas, assentos comercializados e aeródromos públicos da ANAC (Jan–Mai/2024)**, integrando **SQL Server (`DW_XPTO_Aviacao`)**, **SSRS (`.rdl`)** para exportação operacional granular de rotas e **Power BI (`.pbix`/`.pbit`)** com modelagem Estrela, medidas **DAX** e **Data Storytelling estratégico**.
+Análise do mercado doméstico de aviação com microdados públicos da ANAC, de janeiro a maio de 2024. O projeto entrega um painel no **Power BI** para a diretoria e um relatório paginado no **SSRS** para a equipe comercial.
 
----
+Desenvolvido na graduação em Engenharia de Dados da faculdade **Infnet**.
 
-## Arquivos Essenciais do Projeto
+![Painel do Power BI com o panorama do mercado](docs/painel_panorama.png)
 
-Os arquivos de código-fonte do projeto estão nas pastas `powerbi/`, `ssrs/`, `sql/`, `scripts/` e `tests/`; os arquivos `.html` em `src/` são apenas a fonte da documentação em PDF. Os scripts de `scripts/` e `tests/` foram escritos para a estrutura de pastas original e devem ser executados a partir da raiz do repositório, ajustando os caminhos se necessário.
+| 2.779.662 | 12,4 milhões | R$ 7,2 bilhões | R$ 579,70 |
+|:---:|:---:|:---:|:---:|
+| registros de tarifas | assentos comercializados | receita estimada | tarifa média |
 
-| Arquivo | O que é |
-| :--- | :--- |
-| [`powerbi/Relatorio_Competitividade_Aviacao.pbix`](powerbi/Relatorio_Competitividade_Aviacao.pbix) | Dashboard Power BI completo, com os dados carregados (abas Panorama e Storytelling). |
-| [`powerbi/Template_Competitividade_Aviacao.pbit`](powerbi/Template_Competitividade_Aviacao.pbit) | Template do mesmo relatório, sem dados, para recarregar a partir das suas pastas. |
-| [`ssrs/Relatorio_Competitividade_Rotas.rdl`](ssrs/Relatorio_Competitividade_Rotas.rdl) | Relatório paginado SSRS por empresa, aeroporto de origem e de destino. |
-| [`sql/01_setup_dw_aviacao.sql`](sql/01_setup_dw_aviacao.sql) | Criação do banco `DW_XPTO_Aviacao` e das tabelas dimensão e fato. |
-| [`sql/02_consultas_datasets_ssrs.sql`](sql/02_consultas_datasets_ssrs.sql) | Consultas T-SQL dos datasets do relatório SSRS, prontas para testar no SSMS. |
-| [`scripts/01_extrair_e_carregar_sql.ps1`](scripts/01_extrair_e_carregar_sql.ps1) | Carga em lote dos CSVs da ANAC no SQL Server (`SqlBulkCopy`). |
-| [`scripts/02_gerar_visuais_conceituais.ps1 … 05_gerar_evidencias_sql_e_metricas.ps1`](scripts/02_gerar_visuais_conceituais.ps1) | Scripts que geram os visuais conceituais, o `.rdl`, o template `.pbit` e as evidências. |
-| [`tests/`](tests/) | Testes de cada etapa (carga SQL, visuais, SSRS, medidas DAX e arquivo `.pbix`). |
-| [`dados/`](dados/) | Microdados públicos da ANAC (jan–mai/2024), cadastro de aeródromos e de empresas aéreas. |
+## Problema de negócio
 
----
+A XPTO Aviação, empresa fictícia, quer entrar no mercado doméstico. Antes de escolher rotas e preços, precisa responder:
 
-## Sumário
+- Qual é o tamanho do mercado e quem concentra a receita?
+- O preço está subindo ou caindo?
+- Onde há pouca concorrência, e quanto volume existe ali?
+- A Azul cobra mais caro mesmo quando disputa a mesma rota?
 
-1. [Cenário de Negócio e Arquitetura Bimodal de BI](#1-cenário-de-negócio-e-arquitetura-bimodal-de-bi)
-2. [Pipeline de Dados, Modelo Estrela e Engenharia DAX (Didático)](#2-pipeline-de-dados-modelo-estrela-e-engenharia-dax-didático)
-3. [Design Orientado a Personas (CEO, Diretor Comercial e Operação)](#3-design-orientado-a-personas-ceo-diretor-comercial-e-operação)
-4. [Benchmarking Estratégico com Storytelling (Caso Azul Linhas Aéreas)](#4-benchmarking-estratégico-com-storytelling-caso-azul-linhas-aéreas)
-5. [Galeria Visual da Solução (SSRS + Power BI)](#5-galeria-visual-da-solução-ssrs--power-bi)
-6. [Estrutura do Repositório](#6-estrutura-do-repositório)
-7. [Como Executar e Reproduzir o Ambiente Completo](#7-como-executar-e-reproduzir-o-ambiente-completo)
-8. [Documentação Técnica Completa em PDF](#8-documentação-técnica-completa-em-pdf)
-9. [Competências Demonstradas](#9-competências-demonstradas)
+## Principais resultados
 
----
+### O preço caiu mais do que o volume cresceu
 
-## 1. Cenário de Negócio e Arquitetura Bimodal de BI
+Maio teve o maior número de assentos do período (+2,6% sobre abril), mas a tarifa média caiu para R$ 534 e a receita recuou 1,0%.
 
-Uma companhia aérea entrante (*XPTO Aviação Ltda.*) precisa mapear a dinâmica competitiva do mercado doméstico brasileiro nos cinco primeiros meses de 2024 antes de definir sua malha e política tarifária. As necessidades analíticas da empresa dividem-se em **dois modos complementares de consumo**:
+![Assentos, receita e tarifa média por mês](docs/mercado_mensal.png)
 
-1. **Consumo Operacional e Exportação Granular (Equipe Comercial → SSRS Paginado)**:
-   - Listagem exata rota a rota (*Companhia × Aeroporto de Origem × Aeroporto de Destino*) com filtros multivalorados e exportação paginada limpa para planilhas de precificação (*Revenue Management*).
-2. **Consumo Executivo e Descoberta Estratégica (CEO & Diretoria → Power BI In-Memory)**:
-   - Consolidação dos 5 meses históricos (`202401.CSV` a `202405.CSV`), visão instantânea de *Market Share*, evolução mensal de faturamento/clientes, tarifa média ponderada e análise de posicionamento competitivo.
+### Três empresas concentram 99,7% da receita
+
+A Azul tem 33,5% dos assentos e 35,6% da receita. A GOL está na situação oposta: 26,0% dos assentos e 23,8% da receita.
+
+![Participação na receita e nos assentos](docs/participacao_empresas.png)
+
+### Rota sem concorrente não significa mercado grande
+
+Mais da metade dos pares de origem e destino (57,5%) é vendida por uma só empresa, mas eles somam só 3,9% dos assentos.
+
+![Pares de rotas e assentos por número de empresas](docs/concorrencia_rotas.png)
+
+### A tarifa mais alta da Azul vem mais das rotas do que do preço
+
+Na média geral, a Azul cobra 6,0% a mais que a LATAM e 16,2% a mais que a GOL. Comparando só as rotas em comum, com o mesmo peso para as duas empresas, a diferença cai para 3,6% e 0,6%.
+
+![Diferença de tarifa da Azul no geral e nas mesmas rotas](docs/azul_mesmas_rotas.png)
+
+**O que isso sugere para a XPTO:** as rotas pouco disputadas têm tarifa média maior (R$ 651, contra R$ 574 nas rotas com três empresas), mas volume pequeno. Elas servem para entrar no mercado com menos disputa de preço, não para ganhar escala.
+
+## Arquitetura
 
 ```mermaid
 flowchart LR
-    subgraph Dados["Microdados Públicos ANAC (~84 MB)"]
-        CSV["Tarifas Domésticas<br/>202401.CSV .. 202405.CSV"]
-        AERO["AerodromosPublicos.csv<br/>(Códigos OACI, Município, UF, Lat/Long)"]
-        EMP["Empesas Aéreas.xlsx<br/>(Sigla ICAO → Razão Social)"]
-    end
-
-    subgraph CamadaSQL["Trilha Operacional (SQL Server + SSRS)"]
-        ETL_PS["01_extrair_e_carregar_sql.ps1<br/>+ 01_setup_dw_aviacao.sql"]
-        SQLDW[("DW_XPTO_Aviacao<br/>Fato_Tarifas_202405<br/>Dim_Aerodromos | Dim_Empresas")]
-        SSRS["Relatorio_Competitividade_Rotas.rdl<br/>Filtros OACI + Portal SSRS"]
-        ETL_PS --> SQLDW --> SSRS
-    end
-
-    subgraph CamadaPBI["Trilha Executiva (Power Query + Power BI)"]
-        PQ["Power Query (M)<br/>Unificação Fato_ (Jan–Mai)<br/>e Padronização Dimensao_"]
-        STAR[("Modelo Estrela VertiPaq<br/>+ Dimensao_Calendario (DAX)")]
-        DASH["Relatorio_Competitividade_Aviacao.pbix<br/>Página 1: Panorama Competitivo<br/>Página 2: Storytelling Estratégico"]
-        PQ --> STAR --> DASH
-    end
-
-    CSV & AERO & EMP --> ETL_PS
-    CSV & AERO & EMP --> PQ
+    A[Microdados da ANAC<br/>5 arquivos CSV] --> C[Power Query]
+    B[Cadastros de aeródromos<br/>e empresas] --> C
+    C --> D[Modelo estrela<br/>Power BI]
+    D --> E[Painel da diretoria]
+    A -->|maio/2024| F[(SQL Server<br/>DW_XPTO_Aviacao)]
+    B --> F
+    F --> G[Relatório por rota<br/>SSRS]
 ```
 
----
+São dois produtos porque são dois usos: a diretoria precisa de uma visão rápida e interativa; a equipe comercial precisa da lista completa de rotas, com filtros e exportação.
 
-## 2. Pipeline de Dados, Modelo Estrela e Engenharia DAX (Didático)
+## Modelo de dados
 
-### 2.1. Modelagem Estrela no Power BI com Relacionamentos Ativos e Inativos (*Role-Playing Aeródromos*)
-Cada registro tarifário da ANAC possui **dois códigos OACI de aeródromo** (`ORIGEM` e `DESTINO`), além da sigla da companhia (`EMPRESA`) e do período (`ANO`, `MES`):
-- As tabelas são organizadas com prefixos semânticos claros (`Fato_Tarifas` e `Dimensao_Empresas`, `Dimensao_Aerodromos`, `Dimensao_Calendario` gerada em DAX).
-- Como o motor tabular VertiPaq permite apenas **um relacionamento ativo** entre duas tabelas físicas (evitando ambiguidade de propagação de filtro), a modelagem conecta `Dimensao_Aerodromos` de forma estruturada (ou desdobra origem/destino) garantindo filtragem exata de UF e nome de aeroporto sem perda de registros (tratamento defensivo com `COALESCE` para códigos OACI regionais).
+Uma tabela fato de tarifas e quatro dimensões: data, empresa, aeródromo de origem e aeródromo de destino.
 
-### 2.2. Cálculo Correto de Receita e Tarifa Média Ponderada (Evitando Média de Médias)
-Nos microdados da ANAC, cada linha informa uma `TARIFA` praticada e a quantidade de `ASSENTOS` comercializados naquele patamar tarifário:
-- **Valor Faturado da Linha**: $\text{Faturamento} = \sum (\text{TARIFA} \times \text{ASSENTOS})$ via `SUMX`, nunca multiplicando soma de tarifas por soma de assentos!
-- **Quantidade de Clientes**: $\sum \text{ASSENTOS}$.
-- **Tarifa Média Ponderada (*Yield por Assento*)**: `DIVIDE([Valor Faturado], [Quantidade de Clientes], 0)`. Uma média aritmética simples `AVERAGE(TARIFA)` daria o mesmo peso a uma tarifa promocional com 200 assentos vendidos e a uma tarifa cheia de última hora com 1 único assento vendido — distorcendo completamente a análise competitiva.
+![Modelo estrela no Power BI](docs/modelo_estrela.png)
 
----
+Decisões que mudam o resultado:
 
-## 3. Design Orientado a Personas (CEO, Diretor Comercial e Operação)
+- **Tarifa média ponderada.** Cada linha traz uma tarifa e a quantidade de assentos vendidos por ela. A média simples daria o mesmo peso a uma tarifa com 1 assento e a outra com 200. Por isso o cálculo é receita total dividida por assentos.
+- **Aeródromo em duas dimensões.** Cada voo tem origem e destino. Com uma dimensão para cada papel, os dois filtros funcionam ao mesmo tempo.
 
-| Persona | Pergunta Decisória | Visual Projetado e Justificativa Técnica |
-| :--- | :--- | :--- |
-| **CEO** | *"Qual o tamanho total do mercado e quem domina o faturamento?"* | **Big Numbers (Cards KPI)** com variação mensal + **Gráfico de Barras / Participação de Market Share** por companhia aérea para leitura executiva em menos de 5 segundos. |
-| **Diretor Comercial** | *"O faturamento está acompanhando o crescimento de passageiros ao longo dos meses?"* | **Gráfico de Linhas / Combinação Temporal (Jan–Mai/2024)** revelando o descolamento entre volume de assentos e receita quando ocorrem guerras tarifárias. |
-| **Equipe Comercial** | *"Quais rotas específicas (UF/Aeroporto Origem → Destino) geram maior receita por empresa?"* | **Matriz Detalhada no Power BI** com formatação condicional + **Relatório Paginado SSRS (`Relatorio_Competitividade_Rotas.rdl`)** publicado para filtragem e exportação integral. |
+```dax
+Valor Faturado = SUMX ( 'Fato_Tarifas', 'Fato_Tarifas'[TARIFA] * 'Fato_Tarifas'[ASSENTOS] )
 
----
-
-## 4. Benchmarking Estratégico com Storytelling (Caso Azul Linhas Aéreas)
-
-A segunda página do relatório Power BI aplica o framework de **Data Storytelling (*Abertura → Desafio → Análise → Resolução*)** analisando a persona competitiva da **AZUL (`AZU`)**:
-1. **Abertura**: entre janeiro e maio de 2024, o mercado doméstico movimenta dezenas de milhões de passageiros concentrados entre três grandes *players* (LATAM, GOL e AZUL).
-2. **Desafio (O Paradoxo de Maio/2024)**: em maio, cortes agressivos de tarifa nos troncos saturados (como a ponte aérea e capitais principais) comprimem a receita média do setor mesmo com disputa intensa por ocupação.
-3. **Análise**: o benchmarking da **AZUL** comprova que a sustentação de *yield* (tarifa média superior à média das rivais diretas) vem da **capilaridade regional e baixa sobreposição direta em rotas secundárias**, protegendo margens contra guerras de preço predatórias.
-4. **Resolução Recomendada para a XPTO**: evitar entrada frontal por guerra de preços em troncos saturados; priorizar **rotas regionais subatendidas e conexões *hub-and-spoke* de alta rentabilidade unitária**.
-
----
-
-## 5. Galeria Visual da Solução (SSRS + Power BI)
-
-| Dashboard Executivo Power BI — Panorama do Setor | Modelo Estrela no Power BI Desktop |
-| :---: | :---: |
-| ![Panorama Power BI](prints/p4_01_pbi_panorama.jpg) | ![Modelo Estrela](prints/p4_02_pbi_modelo_estrela.png) |
-
-| Storytelling Estratégico — Benchmarking Competitivo | Relatório Paginado SSRS — Visão Granular por Rota |
-| :---: | :---: |
-| ![Storytelling Azul](prints/p5_01_pbi_storytelling_azul.jpg) | ![SSRS Renderizado](prints/p3_02_ssrs_render_pagina1.png) |
-
----
-
-## 6. Estrutura do Repositório
-
-```text
-power-bi-ssrs-competitividade-aviacao/
-├── README.md                                                     # Documentação completa da arquitetura BI, DAX e Storytelling
-├── assets/                                                       # Logotipos e ativos visuais utilizados nos relatórios
-├── dados/
-│   ├── 202401.CSV .. 202405.CSV                                  # Microdados públicos mensais de tarifas e assentos da ANAC
-│   ├── AerodromosPublicos.csv                                    # Cadastro oficial ANAC de aeródromos públicos (OACI, UF, coordenadas)
-│   └── Empesas Aéreas.xlsx                                       # Tabela dimensão de companhias aéreas
-├── docs/
-│   └── Estudo_Competitividade_Setor_Aereo_PowerBI_SSRS.pdf       # Documento técnico completo (EDA, personas, SQL, SSRS, Power BI e Storytelling)
-├── powerbi/
-│   ├── Relatorio_Competitividade_Aviacao.pbix                    # Dashboard completo com dados carregados (Panorama + Storytelling)
-│   └── Template_Competitividade_Aviacao.pbit                     # Template parametrizado Power BI
-├── prints/                                                       # Gráficos conceituais de EDA e capturas reais do SQL, SSRS e Power BI
-├── scripts/
-│   ├── 01_extrair_e_carregar_sql.ps1                             # Pipeline PowerShell de carga em lote (SqlBulkCopy) para o SQL Server
-│   ├── 02_gerar_visuais_conceituais.ps1                          # Gera os gráficos conceituais de EDA (histograma, Pareto, dispersão)
-│   ├── 03_gerar_e_publicar_ssrs.ps1                              # Gera o relatório .rdl e o publica no servidor SSRS
-│   ├── 04_construir_template_pbit.ps1                            # Constrói o template Power BI (.pbit) com as duas páginas
-│   ├── 04b_ajustes_finais_pbix.ps1                               # Ajustes finos de layout e filtros no .pbix
-│   └── 05_gerar_evidencias_sql_e_metricas.ps1                    # Gera as evidências de importação SQL e as métricas
-├── sql/
-│   ├── 01_setup_dw_aviacao.sql                                   # DDL de criação do Data Mart DW_XPTO_Aviacao
-│   └── 02_consultas_datasets_ssrs.sql                            # Consultas T-SQL dos datasets do relatório SSRS
-├── src/
-│   └── relatorio_competitividade_aviacao.html                    # Código-fonte HTML da documentação técnica
-├── ssrs/
-│   └── Relatorio_Competitividade_Rotas.rdl                       # Relatório paginado SSRS parametrizado por Empresa e Aeroportos OACI
-└── tests/
-    ├── test_01_carga_sql.ps1                                     # Valida a carga das tabelas no SQL Server
-    ├── test_02_visuais_conceituais.ps1                           # Valida os gráficos conceituais gerados
-    ├── test_03_ssrs.ps1                                          # Valida o relatório publicado no SSRS
-    ├── test_04_medidas_dax.ps1                                   # Valida as medidas DAX do modelo
-    └── test_04_pbix.ps1                                          # Valida a estrutura do arquivo .pbix
+Valor Médio da Tarifa = DIVIDE ( [Valor Faturado], [Quantidade de Clientes] )
 ```
 
----
+## Entregas
 
-## 7. Como Executar e Reproduzir o Ambiente Completo
+**Relatório paginado no SSRS:** 12.196 combinações de empresa, origem e destino em maio de 2024, com filtros e pronto para exportar.
 
-### Opção A — Explorar Diretamente no Power BI Desktop (Imediato)
-1. Abra [`powerbi/Relatorio_Competitividade_Aviacao.pbix`](powerbi/Relatorio_Competitividade_Aviacao.pbix) no **Power BI Desktop** — o modelo VertiPaq já contém os dados comprimidos em memória prontos para navegação interativa nas abas **Panorama Competitivo** e **Storytelling Estratégico**.
-2. Caso atualize as fontes no Power Query, aponte a pasta base para o diretório local [`dados/`](dados/).
+![Relatório paginado do SSRS](docs/relatorio_ssrs.png)
 
-### Opção B — Provisionar o Data Mart SQL Server e o Relatório SSRS
-1. Execute [`sql/01_setup_dw_aviacao.sql`](sql/01_setup_dw_aviacao.sql) em sua instância **SQL Server 2019+** (garantindo que o diretório de dados `C:\MSSQL_Data` exista).
-2. Execute [`scripts/01_extrair_e_carregar_sql.ps1`](scripts/01_extrair_e_carregar_sql.ps1) em PowerShell para popular `Dim_Empresas_Aereas`, `Dim_Aerodromos_Publicos` e `Fato_Tarifas_202405` via `SqlBulkCopy`.
-3. Publique [`ssrs/Relatorio_Competitividade_Rotas.rdl`](ssrs/Relatorio_Competitividade_Rotas.rdl) no **Portal Web do SSRS** conectado ao banco `DW_XPTO_Aviacao`.
+**Comparação entre empresas no Power BI:** destinos atendidos, tarifa média e evolução da Azul.
 
----
+![Página do painel dedicada à Azul](docs/painel_azul.png)
 
-## 8. Documentação Técnica Completa em PDF
+## Limitações
 
-- 📄 [**Estudo_Competitividade_Setor_Aereo_PowerBI_SSRS.pdf**](docs/Estudo_Competitividade_Setor_Aereo_PowerBI_SSRS.pdf) — Estudo completo abordando fundamentos de EDA (Histograma, Pareto, Dispersão), matriz de visualizações por persona executiva, engenharia SQL/SSRS, modelagem estrela/DAX no Power BI e narrativa estratégica de mercado.
+- **Receita estimada:** é tarifa multiplicada por assentos comercializados. Não inclui bagagem nem outros serviços, e não é o faturamento contábil das empresas.
+- **Rota** aqui é o par de origem e destino do bilhete, que pode incluir conexões.
+- Os dados cobrem só cinco meses, o que não permite separar tendência de sazonalidade.
+- O banco SQL Server e o relatório do SSRS usam apenas maio de 2024. O Power BI usa os cinco meses.
 
----
+## Estrutura do repositório
 
-## 9. Competências Demonstradas
+| Pasta | Conteúdo |
+|---|---|
+| `powerbi/` | Painel com os dados carregados (`.pbix`) e modelo vazio (`.pbit`) |
+| `ssrs/` | Relatório paginado (`.rdl`) |
+| `sql/` | Criação do banco e consultas do relatório |
+| `scripts/` | Carga no SQL Server e geração dos relatórios, em PowerShell |
+| `tests/` | Verificações da carga, do relatório e das medidas DAX |
+| `dados/` | Microdados da ANAC e cadastros |
+| `prints/` | Capturas de tela de cada etapa |
+| `docs/` | Gráficos deste README e o script que os gera |
 
-- Arquitetura integrada de BI combinando **SQL Server**, **SSRS Paginado** e **Power BI**.
-- Processamento e modelagem dimensional de **grandes volumes de Dados Abertos reais (ANAC, +83 MB)** via Power Query, T-SQL e `SqlBulkCopy`.
-- Engenharia de métricas **DAX** ponderadas (`SUMX`, `DIVIDE`, inteligência temporal) e design guiado por personas executivas.
-- **Data Storytelling estratégico** aplicado a análise de *Market Share*, *Pricing/Yield* e posicionamento competitivo.
+## Como executar
 
----
+**Ver o painel:** abra `powerbi/Relatorio_Competitividade_Aviacao.pbix` no Power BI Desktop. Os dados já estão no arquivo.
 
-### Contexto Acadêmico e Autoria
+**Montar o banco e o relatório** (SQL Server 2019+ e Reporting Services), na raiz do repositório:
 
-Projeto desenvolvido na graduação em **Engenharia de Dados — Instituto Infnet** (Assessment da disciplina de *Visualização de Dados e Dashboards com Power BI*).
+1. Execute `sql/01_setup_dw_aviacao.sql`. A pasta `C:\MSSQL_Data` precisa existir.
+2. Execute `scripts/01_extrair_e_carregar_sql.ps1` para carregar os dados.
+3. Publique `ssrs/Relatorio_Competitividade_Rotas.rdl` no portal do Reporting Services.
 
-- **Autor:** [@moraescodecase](https://github.com/moraescodecase)
+**Refazer os gráficos:**
+
+```bash
+pip install -r docs/requirements.txt
+python docs/gerar_graficos.py
+```
+
+## Outros projetos
+
+- [Data Warehouse e BI de vendas de ponta a ponta (SSIS, SSAS e SSRS)](https://github.com/moraescodecase/ETL_AdventureWorks_DW)
+- [Análise de tráfego nos pedágios federais com Python (ANTT, 2025)](https://github.com/moraescodecase/analise-trafego-pedagio-2025-ANTT)
+- [Painel de vendas e margem no Power BI: antes e depois](https://github.com/moraescodecase/power-bi-analise-vendas)
+
+## Autor
+
+João Paulo Moraes, [@moraescodecase](https://github.com/moraescodecase)
