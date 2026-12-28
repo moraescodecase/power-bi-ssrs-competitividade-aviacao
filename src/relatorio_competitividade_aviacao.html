@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Inteligência Competitiva no Setor Aéreo — Power BI e SSRS</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 14mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; color: #202020; font-size: 9.8pt; line-height: 1.48; background: #FFFFFF; }
+  .cover { border: 1.5px solid #D9E4F4; border-top: 8px solid #213664; border-radius: 10px; padding: 26px 28px; background: linear-gradient(180deg, #F4F7FC 0%, #FFFFFF 36%); page-break-after: always; }
+  .cover-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #156EB7; padding-bottom: 14px; margin-bottom: 22px; }
+  .cover-top img { height: 46px; }
+  .tag-inst { background: #213664; color: #FFFFFF; padding: 5px 12px; border-radius: 4px; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.4px; }
+  .cover h1 { color: #213664; font-size: 21pt; margin: 0 0 8px; line-height: 1.2; }
+  .cover .lead { color: #156EB7; font-size: 11.5pt; font-weight: 600; margin: 0 0 18px; }
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #F4F7FC; border: 1px solid #D9E4F4; border-radius: 6px; padding: 14px 16px; margin-bottom: 18px; font-size: 9.2pt; }
+  .meta-grid div b { color: #213664; }
+  .sum-box { border-left: 4px solid #156EB7; background: #F8FAFD; padding: 11px 14px; border-radius: 0 6px 6px 0; margin-bottom: 16px; font-size: 9.2pt; }
+  .rubric-tbl { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin-top: 6px; }
+  .rubric-tbl th { background: #213664; color: #FFFFFF; text-align: left; padding: 5px 7px; }
+  .rubric-tbl td { padding: 4.5px 7px; border-bottom: 1px solid #D9E4F4; }
+  .rubric-tbl tr:nth-child(even) td { background: #F4F7FC; }
+  .ok-pill { background: #E6F4EA; color: #00875A; font-weight: 700; padding: 1.5px 6px; border-radius: 10px; font-size: 7.8pt; white-space: nowrap; }
+
+  .part-banner { background: #213664; color: #FFFFFF; padding: 9px 14px; border-radius: 6px; border-left: 6px solid #156EB7; margin: 0 0 12px; page-break-after: avoid; }
+  .part-banner .p-eyebrow { font-size: 7.8pt; text-transform: uppercase; letter-spacing: 0.8px; color: #C2CDE9; font-weight: 700; }
+  .part-banner h2 { margin: 2px 0 0; font-size: 13pt; font-weight: 700; }
+  .page-break { page-break-before: always; }
+
+  h3 { color: #213664; font-size: 10.6pt; margin: 12px 0 5px; border-bottom: 1.5px solid #D9E4F4; padding-bottom: 3px; page-break-after: avoid; }
+  p { margin: 5px 0 7px; text-align: justify; }
+  ul, ol { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+
+  .fig-card { border: 1px solid #D9E4F4; border-radius: 6px; padding: 8px; background: #FAFBFD; margin: 8px 0 12px; page-break-inside: avoid; text-align: center; }
+  .fig-card img { max-width: 100%; height: auto; border-radius: 4px; border: 1px solid #E2EAF5; display: block; margin: 0 auto; }
+  .fig-cap { font-size: 8.2pt; color: #5C5C61; margin-top: 5px; text-align: left; }
+  .fig-cap b { color: #213664; }
+
+  .code-block { background: #18243E; color: #E8EFF9; font-family: Consolas, 'Courier New', monospace; font-size: 7.8pt; line-height: 1.38; padding: 9px 11px; border-radius: 6px; white-space: pre-wrap; word-break: break-word; margin: 6px 0 10px; page-break-inside: avoid; border-left: 4px solid #156EB7; }
+
+  .callout { background: #EBF2FA; border-left: 4px solid #156EB7; border-radius: 0 6px 6px 0; padding: 9px 12px; margin: 8px 0 10px; page-break-inside: avoid; }
+  .callout b { color: #213664; }
+
+  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 10px; page-break-inside: avoid; }
+  .story-step { border: 1px solid #D9E4F4; border-top: 4px solid #213664; border-radius: 6px; padding: 9px 11px; background: #FAFBFD; }
+  .story-step.accent { border-top-color: #156EB7; }
+  .story-step.action { border-top-color: #00875A; background: #F4FBF7; }
+  .story-step h4 { margin: 0 0 4px; font-size: 9.5pt; color: #213664; }
+  .story-step p { margin: 0; font-size: 8.9pt; text-align: left; }
+
+  .data-tbl { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin: 6px 0 10px; page-break-inside: avoid; }
+  .data-tbl th { background: #213664; color: #FFFFFF; padding: 5px 8px; text-align: left; }
+  .data-tbl th.num, .data-tbl td.num { text-align: right; white-space: nowrap; }
+  .data-tbl td { padding: 5px 8px; border-bottom: 1px solid #D9E4F4; }
+  .data-tbl tr:nth-child(even) td { background: #F4F7FC; }
+  .data-tbl tr.tot td { background: #D9E4F4; font-weight: 700; color: #213664; }
+  .pos { color: #00875A; font-weight: 700; }
+  .neg { color: #C92A2A; font-weight: 700; }
+
+  .two-col-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; page-break-inside: avoid; margin: 8px 0 10px; }
+  .two-col-figs .fig-card { margin: 0; }
+</style>
+</head>
+<body>
+
+<!-- ========================================================================= -->
+<!-- CAPA E MATRIZ DE CONFORMIDADE                                             -->
+<!-- ========================================================================= -->
+<div class="cover">
+  <div class="cover-top">
+    <img src="../assets/logo_infnet_ssrs.png" alt="Instituto Infnet">
+    <span class="tag-inst">ASSESSMENT (AT) • DR3</span>
+  </div>
+
+  <h1>Visualização de Dados e Dashboards com Power BI</h1>
+  <div class="lead">Consultoria de Competitividade no Mercado de Aviação Civil — XPTO Aviação Ltda.</div>
+
+  <div class="meta-grid">
+    
+    <div><b>Curso:</b> Engenharia de Dados — Instituto Infnet</div>
+    <div><b>Disciplina:</b> Visualização de Dados e Dashboards com Power BI (DR3)</div>
+    <div><b>Cliente Simulado:</b> XPTO Aviação Ltda. (Aviação Civil — 2024)</div>
+    <div><b>Base Analisada:</b> Tarifas Aéreas Domésticas ANAC (Jan–Mai/2024)</div>
+    <div><b>Entregáveis no ZIP:</b> PDF Oficial, Relatório SSRS (.rdl) e Power BI (.pbix)</div>
+  </div>
+
+  <div class="sum-box">
+    <b>Resumo Executivo da Entrega:</b> Este documento consolida a atuação completa de consultoria de dados para a <b>XPTO Aviação Ltda.</b>, cobrindo: (i) capacitação conceitual da liderança em Análise Exploratória de Dados (Parte 1); (ii) especificação visual executiva e operacional por persona interna (Parte 2); (iii) carga no SQL Server e publicação de relatório paginado no SSRS para exportação comercial granular de Maio/2024 (Parte 3); (iv) modelagem estrela, Power Query, DAX e dashboard analítico no Power BI cobrindo 2,78 milhões de registros de Jan–Mai/2024 (Parte 4); e (v) Storytelling com Dados focado na concorrente <b>AZUL (AZU)</b> com recomendação estratégica acionável para o Comitê Executivo (Parte 5).
+  </div>
+
+  <h3 style="margin-top:8px;">Matriz de Cobertura das 27 Rubricas do Assessment</h3>
+  <table class="rubric-tbl">
+    <thead><tr><th>Competência / Parte</th><th>Itens Avaliados (27 Rubricas)</th><th>Evidência / Artefato</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><b>Parte 1 — EDA</b><br>(Rubricas 1.1 a 1.4)</td><td>Definição autoral de EDA para XPTO; Histograma, Diagrama de Pareto e Gráfico de Dispersão com imagens, objetivos e exemplos práticos.</td><td>Seção 1 + Figuras 1.1 a 1.3 (dados reais ANAC)</td><td><span class="ok-pill">4/4 OK</span></td></tr>
+      <tr><td><b>Parte 2 — Visuais</b><br>(Rubricas 2.1 a 2.4)</td><td>Recomendações justificadas com imagens para CEO (Big Numbers e Market Share), Diretor Comercial (Eixo Duplo) e Equipe Comercial (Tabela).</td><td>Seção 2 + Figuras 2.1 a 2.4</td><td><span class="ok-pill">4/4 OK</span></td></tr>
+      <tr><td><b>Parte 3 — SSRS</b><br>(Rubricas 4.1 a 4.5)</td><td>Importação SQL Server (202405, Aeródromos, Empresas); Dataset SQL (8 campos); Relatório 5 colunas + 3 filtros; Logo/Paleta Infnet; Publicação com prints.</td><td>Seção 3 + <code>.rdl</code> + Figuras 3.1 a 3.5</td><td><span class="ok-pill">5/5 OK</span></td></tr>
+      <tr><td><b>Parte 4 — Power BI</b><br>(Rubricas 5.1 a 5.10)</td><td>Power Query dos 7 arquivos (Fato_/Dimensao_); Dimensao_Data DAX; Modelagem 1:*; 5 medidas DAX; 2 blocos KPI com formatação condicional; Eixo duplo; 2 Shares; UFs Destino; Tabela O-D; Identidade Infnet.</td><td>Seção 4 + <code>.pbix</code> + Figuras 4.1 a 4.3</td><td><span class="ok-pill">10/10 OK</span></td></tr>
+      <tr><td><b>Parte 5 — Storytelling</b><br>(Rubricas 3.1 a 3.4)</td><td>Persona AZUL (AZU); Insights comprovados por prints do Power BI; Público e nível de conhecimento; Narrativa coesa com recomendação final.</td><td>Seção 5 + Figura 5.1 (Página 2 PBI)</td><td><span class="ok-pill">4/4 OK</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ========================================================================= -->
+<!-- PARTE 1                                                                   -->
+<!-- ========================================================================= -->
+<div class="part-banner">
+  <div class="p-eyebrow">Parte 1 • Competência: Projetar visualizações de dados para diferentes cenários (Questões 1 a 4)</div>
+  <h2>Explicando Análise Exploratória de Dados (EDA) para a Liderança e Equipe Comercial</h2>
+</div>
+
+<h3>Questão 1 — O que é Análise Exploratória de Dados (EDA) e como ela ajuda a XPTO Aviação Ltda.</h3>
+<p>A <b>Análise Exploratória de Dados (EDA — Exploratory Data Analysis)</b> é a etapa inicial e investigativa de qualquer trabalho analítico, na qual exploramos os dados brutos por meio de estatísticas resumidas e gráficos para compreender sua estrutura, identificar padrões, detectar anomalias (<i>outliers</i>), verificar lacunas de qualidade e levantar hipóteses fundamentadas antes de tomar decisões estratégicas ou construir modelos complexos.</p>
+<p>Para a liderança e a equipe comercial da <b>XPTO Aviação Ltda.</b> — empresa jovem atuando desde 2024 em um setor altamente competitivo — a EDA transforma bases massivas de tarifas e rotas (como os microdados da ANAC) em vantagem competitiva diária. No cotidiano comercial, ela permite descobrir em minutos quais faixas de preço concentram a maior parte dos passageiros, quais rotas sofrem guerra tarifária, onde há sazonalidade de demanda entre alta e baixa temporada e quais aeroportos regionais apresentam tarifas mais rentáveis com menor concorrência. Assim, em vez de alocar aeronaves ou ajustar preços por intuição, a diretoria baseia cada decisão em evidências mensuráveis, reduzindo riscos financeiros e elevando a receita por assento.</p>
+
+<h3>Questão 2 — Histograma: funcionamento, objetivo e exemplo de uso</h3>
+<p><b>Como funciona e objetivo:</b> O <b>Histograma</b> agrupa uma variável numérica contínua em intervalos consecutivos chamados <i>classes</i> ou <i>bins</i> (eixo horizontal) e representa, pela altura de barras adjacentes sem espaçamento entre si (eixo vertical), a frequência absoluta ou percentual de observações em cada faixa. Seu objetivo principal é revelar o formato da distribuição dos dados: onde está a concentração central (moda), quão dispersos são os valores e se há assimetria ou caudas longas.</p>
+<p><b>Exemplo de uso na XPTO Aviação Ltda.:</b> Ao plotar o histograma das tarifas domésticas vendidas entre janeiro e maio de 2024 (Figura 1.1), a equipe comercial identifica imediatamente uma distribuição assimétrica positiva: <b>77,5%</b> dos 12,43 milhões de assentos vendidos concentram-se abaixo de <b>R$ 750</b> (com faixa modal entre R$ 250 e R$ 500, representando 35,2%), enquanto compras corporativas de última hora formam a cauda longa acima de R$ 1.000. Isso orienta diretamente a política de classes tarifárias da XPTO.</p>
+<div class="fig-card">
+  <img src="../prints/p1_01_histograma.png" alt="Histograma de Tarifas Aéreas">
+  <div class="fig-cap"><b>Figura 1.1 — Histograma:</b> Distribuição real de frequência das tarifas domésticas (ANAC Jan–Mai/2024, 12,43 milhões de assentos).</div>
+</div>
+
+<h3>Questão 3 — Diagrama de Pareto: funcionamento, objetivo e exemplo de uso</h3>
+<p><b>Como funciona e objetivo:</b> O <b>Diagrama de Pareto</b> combina um gráfico de colunas ordenadas decrescentemente da esquerda para a direita (eixo Y primário) com uma curva de percentual acumulado (eixo Y secundário de 0% a 100%) e uma linha de referência em <b>80%</b>. Fundamentado no Princípio 80/20, seu objetivo é separar os "poucos vitais" dos "muitos triviais", destacando quais poucos fatores ou categorias concentram a maior parcela do resultado ou do problema.</p>
+<p><b>Exemplo de uso na XPTO Aviação Ltda.:</b> Ao analisar o volume nacional de clientes por UF de destino (Figura 1.2), o Diretor Comercial visualiza que apenas <b>10 dos 27 estados</b> (liderados por SP com 26,5% e RJ com 9,5%) concentram <b>78,2%</b> de toda a demanda do país. Na prática, o Pareto ajuda a priorizar investimentos comerciais, acordos aeroportuários ou planos de redução de atrasos onde o retorno operacional é máximo.</p>
+<div class="fig-card">
+  <img src="../prints/p1_02_pareto.png" alt="Diagrama de Pareto por UF de Destino">
+  <div class="fig-cap"><b>Figura 1.2 — Diagrama de Pareto:</b> Concentração acumulada de passageiros por UF de destino (Princípio 80/20 aplicado à malha aérea).</div>
+</div>
+
+<div class="page-break"></div>
+
+<h3>Questão 4 — Gráfico de Dispersão: funcionamento, objetivo e exemplo de uso</h3>
+<p><b>Como funciona e objetivo:</b> O <b>Gráfico de Dispersão (Scatter Plot)</b> posiciona cada registro como um ponto em um plano cartesiano formado por duas variáveis numéricas — uma no eixo horizontal (X) e outra no eixo vertical (Y) — podendo ainda usar cores para diferenciar categorias. Seu objetivo é investigar a existência, a direção (positiva ou negativa) e a intensidade da correlação entre duas métricas, além de evidenciar agrupamentos (<i>clusters</i>) e pontos fora da curva (<i>outliers</i>).</p>
+<p><b>Exemplo de uso na XPTO Aviação Ltda.:</b> Cruzando a <b>Tarifa Média Praticada (R$)</b> no eixo X com a <b>Quantidade de Clientes</b> no eixo Y das 45 rotas mais movimentadas de Maio/2024 (Figura 1.3), a liderança observa uma tendência negativa (elasticidade-preço): rotas de altíssima densidade e forte competição (como SDU–CGH) operam com tarifas médias mais baixas (~R$ 300–450), enquanto rotas de longa distância para o Nordeste (ex.: GRU–FOR) sustentam volume elevado mesmo com tarifas acima de R$ 700 — revelando oportunidades valiosas de precificação.</p>
+<div class="fig-card">
+  <img src="../prints/p1_03_dispersao.png" alt="Gráfico de Dispersão Tarifa x Clientes">
+  <div class="fig-cap"><b>Figura 1.3 — Gráfico de Dispersão:</b> Relação entre Tarifa Média (R$) e Quantidade de Clientes nas 45 principais rotas de Maio/2024.</div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- PARTE 2                                                                   -->
+<!-- ========================================================================= -->
+<div class="part-banner" style="margin-top:14px;">
+  <div class="p-eyebrow">Parte 2 • Competência: Construir análises de dados (Questões 5 a 8)</div>
+  <h2>Definindo as Melhores Visualizações para CEO, Diretor Comercial e Equipe Comercial</h2>
+</div>
+
+<h3>Questão 5 — CEO: Panorama Geral / "Big Numbers" (Valor Faturado e Quantidade de Clientes)</h3>
+<p><b>Visual recomendado:</b> <b>Cartões de KPI (Cards / Big Numbers)</b>. Para a leitura executiva do CEO, o objetivo é absorver o pulso macroeconômico do mercado em menos de três segundos, com máxima relação sinal-ruído. Cartões de KPI destacam tipograficamente o volume consolidado de faturamento e passageiros com unidades abreviadas legíveis (Bi/Mi) e indicadores contextuais de variação mensal (MoM), eliminando eixos desnecessários e orientando imediatamente o foco para desvios relevantes.</p>
+<div class="fig-card">
+  <img src="../prints/p2_01_bignumbers_ceo.png" alt="Cartões de KPI / Big Numbers">
+  <div class="fig-cap"><b>Figura 2.1 — Recomendação para o CEO (Panorama Geral):</b> Cartões de KPI / Big Numbers com destaque imediato e contexto MoM.</div>
+</div>
+
+<h3>Questão 6 — CEO: Participação de Mercado (Market Share) por Companhia Aérea</h3>
+<p><b>Visual recomendado:</b> <b>Gráfico de Rosca (Donut Chart) com rótulos percentuais ordenados</b> (ou gráfico de colunas/barras ordenadas quando houver muitas empresas). Como o mercado doméstico brasileiro da base possui apenas <b>5 companhias aéreas</b> (com 3 grandes players respondendo por 99,7% da receita), o Gráfico de Rosca comunica com extrema rapidez a relação parte-do-todo e ainda aproveita o espaço central para exibir o total faturado (R$ 7,20 Bi), apoiado por legenda clara para não ocultar as fatias regionais menores (PTB e ABJ).</p>
+<div class="fig-card">
+  <img src="../prints/p2_02_share_empresas_ceo.png" alt="Gráfico de Rosca Market Share">
+  <div class="fig-cap"><b>Figura 2.2 — Recomendação para o CEO (Market Share):</b> Gráfico de Rosca evidenciando participação percentual no Valor Faturado.</div>
+</div>
+
+<div class="page-break"></div>
+
+<h3>Questão 7 — Diretor Comercial: Evolução Temporal de Valor Faturado e Quantidade de Clientes</h3>
+<p><b>Visual recomendado:</b> <b>Gráfico Combinado de Colunas e Linha com Eixo Duplo (Dual-Axis Combo Chart)</b>. Como o Diretor Comercial precisa acompanhar simultaneamente ao longo do tempo duas grandezas de naturezas e escalas completamente distintas — <b>Valor Faturado</b> em bilhões de reais (R$ Bi) e <b>Quantidade de Clientes</b> em milhões de passageiros (Mi) — plotá-las em um único eixo achataria uma das séries. O gráfico combinado resolve isso atribuindo colunas ao eixo Y primário (Valor Faturado) e uma linha com marcadores ao eixo Y secundário (Clientes), tornando imediata a percepção de descolamento entre volume e receita (como ocorre em Maio/2024).</p>
+<div class="fig-card">
+  <img src="../prints/p2_03_evolucao_diretor.png" alt="Evolução Temporal Eixo Duplo">
+  <div class="fig-cap"><b>Figura 2.3 — Recomendação para o Diretor Comercial:</b> Gráfico combinado de Colunas × Linhas com eixo duplo sincronizado por mês.</div>
+</div>
+
+<h3>Questão 8 — Equipe Comercial: Detalhe por Aeroporto de Origem e Destino (UF e Nome)</h3>
+<p><b>Visual recomendado:</b> <b>Tabela Estruturada (ou Matriz Tabular)</b>. Quando a equipe comercial precisa consultar, cruzar e auditar valores exatos para centenas de combinações de <i>UF Origem, Nome do Aeroporto de Origem, UF Destino e Nome do Aeroporto de Destino</i>, gráficos de barras ou dispersão se tornam ilegíveis pelo excesso de rótulos. Uma tabela ordenada decrescentemente por faturamento — com dimensões textuais alinhadas à esquerda, métricas numéricas alinhadas à direita, listras zebradas suaves e linha de total consolidado — oferece precisão cirúrgica e agilidade para exportação e negociação comercial.</p>
+<div class="fig-card">
+  <img src="../prints/p2_04_tabela_equipe.png" alt="Tabela Estruturada Origem x Destino">
+  <div class="fig-cap"><b>Figura 2.4 — Recomendação para a Equipe Comercial:</b> Tabela estruturada granular com UF/Nome de Origem e Destino, Clientes e Faturamento.</div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- PARTE 3                                                                   -->
+<!-- ========================================================================= -->
+<div class="page-break"></div>
+<div class="part-banner">
+  <div class="p-eyebrow">Parte 3 • Competência: Desenvolver relatórios e dashboards com SSRS (Questões 9 a 13)</div>
+  <h2>Relatório Paginado SSRS para Exportação Granular Comercial (Maio/2024)</h2>
+</div>
+
+<h3>Questão 9 — Importação dos Arquivos para o SQL Server (<code>DW_XPTO_Aviacao</code>)</h3>
+<p>Os três arquivos exigidos para o relatório paginado — <code>202405.CSV</code> (delimitador <code>;</code>, decimal <code>,</code>, encoding <code>Windows-1252</code>), <code>AerodromosPublicos.csv</code> (removendo a linha 1 de metadado <code>Atualizado em: 2024-09-01</code> e promovendo o cabeçalho da linha 2) e o arquivo oficial de empresas aéreas fornecido no pacote da Parte 1 (<code>Empesas Aéreas.xlsx</code>, correspondente ao glossário de empresas aéreas) — foram tratados e carregados no banco <b><code>DW_XPTO_Aviacao</code></b> no SQL Server local (<code>localhost</code>).</p>
+<p>Durante a inspeção de engenharia de dados, detectou-se e corrigiu-se uma armadilha crítica de integridade: a planilha de empresas continha <b>4 siglas duplicadas</b> (entre elas <code>ABJ</code>, presente nos voos de Maio/2024). A deduplicação por <code>EMPRESA_SIGLA</code> resultou em <b>306 empresas únicas</b>, evitando duplicação indevida de faturamento no <code>JOIN</code>. Além disso, aplicou-se <code>LEFT JOIN</code> com tratamento de fallback para 8 códigos OACI de aeródromos não públicos (ex.: <code>SBCO</code> — Base Aérea de Canoas/RS), preservando 100% dos <b>2.855.645 clientes</b> e <b>R$ 1.525.842.241,86</b> faturados em Maio/2024.</p>
+<div class="fig-card">
+  <img src="../prints/p3_01_sql_importacao.png" alt="Auditoria de Importação no SQL Server">
+  <div class="fig-cap"><b>Figura 3.1 — SQL Server (<code>DW_XPTO_Aviacao</code>):</b> Validação das 3 tabelas carregadas (639.314 linhas na fato, 497 aeródromos e 306 empresas) e amostra do <code>JOIN</code>.</div>
+</div>
+
+<h3>Questão 10 — Consulta SQL e Configuração do Dataset no SSRS</h3>
+<p>O dataset principal <code>CompetitividadeRotas</code> do arquivo <code>Relatorio_Competitividade_Rotas.rdl</code> foi estruturado com uma CTE de pré-agregação (<code>Base</code>) sobre o índice de cobertura <code>IX_Fato_202405_Rota</code>, reduzindo as 639.314 linhas originais para as 12.196 rotas consolidadas antes das junções (tempo de execução &lt; 1 s) e retornando <b>todos os 8 campos exigidos</b>:</p>
+<div class="code-block">WITH Base AS (
+    SELECT f.EMPRESA, f.ORIGEM, f.DESTINO,
+           SUM(CAST(f.ASSENTOS AS BIGINT))                   AS Quantidade_Clientes,
+           SUM(CAST(f.TARIFA * f.ASSENTOS AS DECIMAL(18,2))) AS Valor_Faturado
+    FROM dbo.Fato_Tarifas_202405 AS f
+    WHERE f.ORIGEM  IN (@NomeAeroportoOrigem)
+      AND f.DESTINO IN (@NomeAeroportoDestino)
+    GROUP BY f.EMPRESA, f.ORIGEM, f.DESTINO
+)
+SELECT b.EMPRESA                                                     AS Codigo_Empresa,
+       COALESCE(e.EMPRESA_NOME, b.EMPRESA)                           AS Nome_Empresa_Aerea,
+       COALESCE(ao.Nome, N'Aeródromo ' + b.ORIGEM)                   AS Nome_Aeroporto_Origem,
+       COALESCE(NULLIF(LTRIM(RTRIM(ao.UF)), N''), N'Não Cadastrado') AS Estado_Aeroporto_Origem,
+       COALESCE(ad.Nome, N'Aeródromo ' + b.DESTINO)                  AS Nome_Aeroporto_Destino,
+       COALESCE(NULLIF(LTRIM(RTRIM(ad.UF)), N''), N'Não Cadastrado') AS Estado_Aeroporto_Destino,
+       b.Quantidade_Clientes,
+       b.Valor_Faturado
+FROM Base AS b
+LEFT JOIN dbo.Dim_Empresas_Aereas     AS e  ON b.EMPRESA = e.EMPRESA_SIGLA
+LEFT JOIN dbo.Dim_Aerodromos_Publicos AS ao ON b.ORIGEM  = ao.Codigo_OACI
+LEFT JOIN dbo.Dim_Aerodromos_Publicos AS ad ON b.DESTINO = ad.Codigo_OACI
+WHERE COALESCE(e.EMPRESA_NOME, b.EMPRESA) IN (@NomeEmpresaAerea)
+ORDER BY b.Valor_Faturado DESC;</div>
+
+<h3>Questões 11 e 12 — Colunas, Filtros e Formatação na Identidade Visual da Infnet</h3>
+<ul>
+  <li><b>Colunas exibidas no Tablix (5 colunas solicitadas + linha de Total Geral):</b> <i>Nome da Empresa Aérea</i>, <i>Nome do Aeroporto de Origem</i>, <i>Nome do Aeroporto de Destino</i>, <i>Quantidade de Clientes</i> (formato <code>#,0</code>) e <i>Valor Faturado</i> (formato <code>R$ #,0.00</code>, cultura <code>pt-BR</code>).</li>
+  <li><b>Filtros multi-valor (3 parâmetros):</b> <i>Nome da Empresa Aérea</i> (<code>@NomeEmpresaAerea</code>), <i>Nome do Aeroporto de Origem</i> (<code>@NomeAeroportoOrigem</code>) e <i>Nome do Aeroporto de Destino</i> (<code>@NomeAeroportoDestino</code>), cada um alimentado por dataset dedicado e pré-selecionado com todos os itens por padrão.</li>
+  <li><b>Identidade Visual Infnet:</b> Logo oficial do Instituto Infnet embutida em <code>EmbeddedImages</code>, título principal (<code>#213664</code>), subtítulo dinâmico exibindo o resumo dos filtros aplicados, cabeçalho da tabela em azul marinho <code>#213664</code>, faixa divisória <code>#156EB7</code>, linhas zebradas <code>#F4F7FC</code> e totalizador em <code>#D9E4F4</code>.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h3>Questão 13 — Publicação no Servidor de Relatórios SSRS e Comprovação em Funcionamento</h3>
+<p>O relatório foi publicado em <code>http://localhost/Reports</code> sob o caminho <code>/Relatorio_Competitividade_XPTO</code> e validado integralmente via Portal Web, <code>ReportViewer.aspx</code>, renderização PNG de alta resolução, filtro dinâmico por companhia aérea e exportação nativa em PDF (4,21 MB).</p>
+
+<div class="two-col-figs">
+  <div class="fig-card">
+    <img src="../prints/p3_05_ssrs_portal_catalogo.png" alt="Portal Web SSRS Catálogo">
+    <div class="fig-cap"><b>Figura 3.2 — Portal SSRS (<code>/Reports/browse/</code>):</b> Relatório publicado e disponível no catálogo do servidor local.</div>
+  </div>
+  <div class="fig-card">
+    <img src="../prints/p3_04_ssrs_portal_live.png" alt="ReportViewer SSRS ao vivo">
+    <div class="fig-cap"><b>Figura 3.3 — SSRS ReportViewer ao Vivo:</b> Barra dos 3 filtros multi-valor, paginação (407 páginas) e botão de exportação ativos.</div>
+  </div>
+</div>
+
+<div class="two-col-figs">
+  <div class="fig-card">
+    <img src="../prints/p3_02_ssrs_render_pagina1.png" alt="Renderização SSRS Página 1">
+    <div class="fig-cap"><b>Figura 3.4 — Página 1 Renderizada (Todos os Filtros):</b> 12.196 rotas | 2.855.645 clientes | R$ 1.525.842.241,86 (exact match).</div>
+  </div>
+  <div class="fig-card">
+    <img src="../prints/p3_03_ssrs_filtrado.png" alt="Renderização SSRS Filtrada AZUL">
+    <div class="fig-cap"><b>Figura 3.5 — Teste Dinâmico de Filtro (AZUL):</b> 6.668 rotas | 929.701 clientes | R$ 510.111.731,43 e subtítulo atualizado.</div>
+  </div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- PARTE 4                                                                   -->
+<!-- ========================================================================= -->
+<div class="page-break"></div>
+<div class="part-banner">
+  <div class="p-eyebrow">Parte 4 • Competência: Desenvolver relatórios e dashboards com Microsoft Power BI (Questões 14 a 23)</div>
+  <h2>Dashboard Executivo de Competitividade no Power BI (Jan–Mai/2024)</h2>
+</div>
+
+<h3>Questão 14 — Extração dos 7 Arquivos via Power Query (Prefixos <code>Fato_</code> e <code>Dimensao_</code>)</h3>
+<p>Todos os 7 arquivos foram extraídos via Power Query (linguagem M) adotando nomenclatura padronizada com prefixos de <b>Fato</b> e <b>Dimensão</b>:</p>
+<ul>
+  <li><b>Consultas Fato (5 arquivos mensais + tabela fato consolidada):</b> <code>Fato_202401</code>, <code>Fato_202402</code>, <code>Fato_202403</code>, <code>Fato_202404</code> e <code>Fato_202405</code> (CSV delimitado por <code>;</code>, encoding <code>1252</code>, conversão de <code>TARIFA</code> em cultura <code>pt-BR</code>) unificadas via <code>Table.Combine</code> em <b><code>Fato_Tarifas</code></b> (<b>2.779.662 registros</b>) com adição da coluna de chave temporal <code>Data = #date([ANO], [MES], 1)</code>.</li>
+  <li><b>Consultas Dimensão (2 arquivos cadastrais → 3 dimensões no modelo):</b> <code>Dimensao_Empresas_Aereas</code> (lendo <code>Empesas Aéreas.xlsx</code> via <code>Excel.Workbook</code> e deduplicando <code>EMPRESA_SIGLA</code> para 306 registros) e <code>Dimensao_Aerodromos_Publicos</code> (lendo <code>AerodromosPublicos.csv</code>, pulando linha 1, limpando UFs e complementando os 8 códigos OACI não públicos para eliminar valores em branco), instanciada como dimensões de papel (<i>role-playing</i>) <b><code>Dimensao_Aerodromos_Origem</code></b> e <b><code>Dimensao_Aerodromos_Destino</code></b> (505 aeródromos cada).</li>
+</ul>
+
+<div class="two-col-figs">
+  <div class="fig-card">
+    <img src="../prints/p4_02_pbi_modelo_estrela.png" alt="Modelagem Estrela no Power BI">
+    <div class="fig-cap"><b>Figura 4.1 — Exibição de Modelo (Power BI Desktop):</b> Esquema Estrela com 4 relacionamentos ativos <code>1:*</code> entre <code>Fato_Tarifas</code> e as dimensões <code>Dimensao_Data</code>, <code>Dimensao_Empresas_Aereas</code>, <code>Dimensao_Aerodromos_Origem</code> e <code>Dimensao_Aerodromos_Destino</code>.</div>
+  </div>
+  <div class="fig-card">
+    <img src="../prints/p4_03_pbi_dados_aerodromos.jpg" alt="Exibição de Dados Dimensao Aerodromos Destino">
+    <div class="fig-cap"><b>Figura 4.2 — Exibição de Tabela (Power Query / Dados):</b> <code>Dimensao_Aerodromos_Destino</code> (505 registros) com acentuação <code>pt-BR</code> preservada e colunas limpas.</div>
+  </div>
+</div>
+
+<h3>Questões 15 e 16 — Dimensão de Data em DAX e Modelagem Estrela</h3>
+<p>A tabela calendário <b><code>Dimensao_Data</code></b> foi criada integralmente em <b>DAX</b>, marcada como Tabela de Datas (<code>Date</code> como chave primária, 152 dias de 01/01/2024 a 31/05/2024) e configurada com ordenação cronológica (<code>Mes_Ano</code> ordenado por <code>Ano_Mes_Ordem</code>) e flag dinâmica <code>Mes_Mais_Recente</code>. Na modelagem (Figura 4.1), estruturaram-se 4 relacionamentos ativos de cardinalidade <b>Um-para-Muitos (<code>1:*</code>)</b> com filtro unidirecional das dimensões para <code>Fato_Tarifas</code>, permitindo que Origem e Destino filtrem simultaneamente a mesma linha na tabela granular sem ambiguidade.</p>
+<div class="code-block">Dimensao_Data =
+VAR MinAno      = MIN ( 'Fato_Tarifas'[ANO] )
+VAR MaxDataFato = MAX ( 'Fato_Tarifas'[Data] )
+VAR MaxAnoMes   = YEAR ( MaxDataFato ) * 100 + MONTH ( MaxDataFato )
+RETURN
+ADDCOLUMNS (
+    CALENDAR ( DATE ( MinAno, 1, 1 ), EOMONTH ( MaxDataFato, 0 ) ),
+    "Ano",              YEAR ( [Date] ),
+    "Mes_Numero",       MONTH ( [Date] ),
+    "Mes_Nome",         FORMAT ( [Date], "MMMM", "pt-BR" ),
+    "Mes_Ano",          FORMAT ( [Date], "MMM/yyyy", "pt-BR" ),
+    "Ano_Mes_Ordem",    YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+    "Mes_Mais_Recente", IF ( YEAR ( [Date] ) * 100 + MONTH ( [Date] ) = MaxAnoMes, "Sim", "Não" )
+)</div>
+
+<h3>Questão 17 — Implementação das 5 Medidas DAX Solicitadas e Formatação Condicional</h3>
+<div class="code-block">-- 1. Quantidade de Clientes
+Quantidade de Clientes = SUM ( 'Fato_Tarifas'[ASSENTOS] )
+
+-- 2. Valor Faturado
+Valor Faturado = SUMX ( 'Fato_Tarifas', 'Fato_Tarifas'[TARIFA] * 'Fato_Tarifas'[ASSENTOS] )
+
+-- 3. Valor Médio da Tarifa (ponderado por assentos vendidos)
+Valor Médio da Tarifa = DIVIDE ( [Valor Faturado], [Quantidade de Clientes] )
+
+-- 4. Crescimento da Quantidade de Clientes em relação ao Mês Anterior (MoM %)
+Crescimento da Quantidade de Clientes em relação ao Mês Anterior =
+VAR MaxDataCtx = CALCULATE ( MAX ( 'Fato_Tarifas'[Data] ) )
+VAR Atual      = CALCULATE ( [Quantidade de Clientes], YEAR('Dimensao_Data'[Date]) = YEAR(MaxDataCtx) &amp;&amp; MONTH('Dimensao_Data'[Date]) = MONTH(MaxDataCtx) )
+VAR Anterior   = CALCULATE ( [Quantidade de Clientes], DATEADD( FILTER(ALL('Dimensao_Data'[Date]), YEAR('Dimensao_Data'[Date]) = YEAR(MaxDataCtx) &amp;&amp; MONTH('Dimensao_Data'[Date]) = MONTH(MaxDataCtx)), -1, MONTH ) )
+RETURN DIVIDE ( Atual - Anterior, Anterior )
+
+-- 5. Crescimento do Valor Faturado em relação ao Mês Anterior (MoM %)
+Crescimento do Valor Faturado em relação ao Mês Anterior =
+VAR MaxDataCtx = CALCULATE ( MAX ( 'Fato_Tarifas'[Data] ) )
+VAR Atual      = CALCULATE ( [Valor Faturado], YEAR('Dimensao_Data'[Date]) = YEAR(MaxDataCtx) &amp;&amp; MONTH('Dimensao_Data'[Date]) = MONTH(MaxDataCtx) )
+VAR Anterior   = CALCULATE ( [Valor Faturado], DATEADD( FILTER(ALL('Dimensao_Data'[Date]), YEAR('Dimensao_Data'[Date]) = YEAR(MaxDataCtx) &amp;&amp; MONTH('Dimensao_Data'[Date]) = MONTH(MaxDataCtx)), -1, MONTH ) )
+RETURN DIVIDE ( Atual - Anterior, Anterior )
+
+-- Medidas auxiliares de cor condicional (#00875A verde >= 0 | #C92A2A vermelho &lt; 0) e escopo Mês Recente
+Cor Crescimento Faturado MoM = VAR v = [Crescimento do Valor Faturado em relação ao Mês Anterior] RETURN IF(ISBLANK(v), "#5C5C61", IF(v >= 0, "#00875A", "#C92A2A"))
+Cor Crescimento Clientes MoM = VAR v = [Crescimento da Quantidade de Clientes em relação ao Mês Anterior] RETURN IF(ISBLANK(v), "#5C5C61", IF(v >= 0, "#00875A", "#C92A2A"))</div>
+
+<div class="page-break"></div>
+
+<h3>Questões 18 a 23 — Visão Final do Relatório Power BI na Identidade Infnet</h3>
+<p>A Figura 4.3 comprova o dashboard final em pleno funcionamento no Power BI Desktop (<code>Relatorio_Competitividade_Aviacao.pbix</code>), contemplando integralmente todos os componentes solicitados: cabeçalho com logo da Infnet, título e paleta oficial (<code>Tema_Infnet.json</code>); <b>Bloco 1 (Maio/2024)</b> com destaque condicional imediato (<b>-0,97%</b> em vermelho no Faturamento e <b>+2,57%</b> em verde em Clientes); <b>Bloco 2 (Jan–Mai/2024)</b>; <b>Evolução Temporal de Eixo Duplo</b>; os <b>2 visuais de Market Share</b> (Faturamento e Clientes); <b>UFs de Destino por Quantidade de Clientes</b> (barras horizontais sem valores em branco); e <b>Detalhamento Granular Origem × Destino</b> ordenado decrescentemente por Valor Faturado.</p>
+<div class="fig-card">
+  <img src="../prints/p4_01_pbi_panorama.jpg" alt="Dashboard Power BI Página 1 - Panorama de Competitividade">
+  <div class="fig-cap"><b>Figura 4.3 — Power BI Desktop (Página 1 — Panorama de Competitividade):</b> Todos os 2 blocos de KPIs, eixo duplo, 2 visuais de share, UFs de destino, tabela granular e identidade Infnet em operação.</div>
+</div>
+
+<!-- ========================================================================= -->
+<!-- PARTE 5                                                                   -->
+<!-- ========================================================================= -->
+<div class="page-break"></div>
+<div class="part-banner">
+  <div class="p-eyebrow">Parte 5 • Competência: Projetar Storytelling com Dados (Questões 24 a 27)</div>
+  <h2>Análise Estratégica com Storytelling Baseada no Relatório Power BI</h2>
+</div>
+
+<h3>Questão 24 — Escolha da Persona para Análise</h3>
+<p>Com base no relatório construído no Power BI, escolheu-se como persona competitiva a companhia aérea concorrente <b>AZUL LINHAS AÉREAS BRASILEIRAS S/A (<code>AZU</code>)</b>. A escolha justifica-se porque, entre as três grandes companhias que dominam 99,7% do mercado doméstico brasileiro, a Azul apresenta o modelo operacional mais distinto e instrutivo para uma entrante como a <b>XPTO Aviação Ltda.</b>: ela combina forte geração de receita (2º lugar nacional, com R$ 2,57 bilhões) com uma malha capilar única e o maior preço médio por bilhete do trio líder.</p>
+
+<h3>Questão 25 — Principais Insights sobre a Persona (Comprovados por Prints do Power BI)</h3>
+<p>Para sustentar os argumentos com rigor empírico, criou-se no próprio arquivo <code>.pbix</code> a página dedicada de apoio analítico <b><code>Storytelling — Persona Azul</code></b> (Figura 5.1), cruzando os indicadores extraídos via DAX com a visão geral da Página 1 (Figura 4.3):</p>
+
+<table class="data-tbl">
+  <thead><tr><th>Companhia Aérea</th><th>Sigla</th><th class="num">Destinos Atendidos</th><th class="num">Tarifa Média</th><th class="num">Clientes (Share)</th><th class="num">Faturamento (Share)</th><th class="num">Fatur. MoM (Mai)</th></tr></thead>
+  <tbody>
+    <tr><td>TAM LINHAS AÉREAS S.A. (LATAM)</td><td>TAM</td><td class="num">77</td><td class="num">R$ 580,85</td><td class="num">4.998.818 (40,23%)</td><td class="num">R$ 2,90 Bi (40,31%)</td><td class="num pos">+3,72%</td></tr>
+    <tr style="background:#EBF2FA;font-weight:600;"><td><b>AZUL LINHAS AÉREAS BRASILEIRAS S/A</b></td><td><b>AZU</b></td><td class="num"><b>158</b></td><td class="num"><b>R$ 615,99</b></td><td class="num"><b>4.167.244 (33,53%)</b></td><td class="num"><b>R$ 2,57 Bi (35,63%)</b></td><td class="num neg"><b>-4,83%</b></td></tr>
+    <tr><td>GOL LINHAS AÉREAS S.A.</td><td>GLO</td><td class="num">66</td><td class="num">R$ 530,23</td><td class="num">3.232.019 (26,01%)</td><td class="num">R$ 1,71 Bi (23,79%)</td><td class="num neg">-3,44%</td></tr>
+    <tr><td>PASSAREDO (VOEPASS) + ABAETÉ</td><td>PTB/ABJ</td><td class="num">20 / 4</td><td class="num">R$ 670,83 / 779,20</td><td class="num">28.886 (0,23%)</td><td class="num">R$ 19,60 Mi (0,27%)</td><td class="num neg">-28,98% / -3,06%</td></tr>
+    <tr class="tot"><td colspan="2">Total Geral do Mercado (Jan–Mai/2024)</td><td class="num">166</td><td class="num">R$ 579,70</td><td class="num">12.426.967 (100%)</td><td class="num">R$ 7,20 Bi (100%)</td><td class="num neg">-0,97%</td></tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><b>Insight 1 — Capilaridade como fosso competitivo:</b> A Azul atende <b>158 aeroportos de destino</b> (95% dos 166 destinos ativos no país), superando em <b>+105%</b> a LATAM (77) e em <b>+139%</b> a GOL (66).</li>
+  <li><b>Insight 2 — Prêmio expressivo de tarifa média (<i>yield</i>):</b> Entre as três grandes companhias, a Azul sustenta a maior tarifa média do período — <b>R$ 615,99</b> (+6,0% acima da LATAM e +16,2% acima da GOL) — confirmando que rotas regionais com menor competição direta preservam poder de precificação.</li>
+  <li><b>Insight 3 — Captura desproporcional de receita:</b> Como consequência desse prêmio tarifário, a Azul converte <b>33,53% de share de clientes</b> em <b>35,63% de share de faturamento</b> (+2,10 p.p. de ganho relativo), enquanto a GOL sofre erosão inversa (26,01% de clientes para apenas 23,79% da receita).</li>
+  <li><b>Insight 4 — Alerta de compressão tarifária em Abr–Mai/2024:</b> No gráfico inferior esquerdo da Figura 5.1, observa-se que a tarifa média da Azul recuou continuamente de <b>R$ 676,86 (Jan)</b> para <b>R$ 548,68 (Mai)</b> (-18,9%). Mesmo atingindo recorde de passageiros em Maio (929.701 clientes), seu faturamento recuou <b>-4,83% MoM</b> (de R$ 536,0 Mi para R$ 510,1 Mi), sinalizando vulnerabilidade quando o preço cede na baixa temporada.</li>
+</ul>
+
+<div class="fig-card">
+  <img src="../prints/p5_01_pbi_storytelling_azul.jpg" alt="Power BI Página 2 - Storytelling Persona Azul">
+  <div class="fig-cap"><b>Figura 5.1 — Power BI Desktop (Página 2 — Storytelling Persona AZUL):</b> Comprovação visual da liderança de capilaridade (158 destinos), prêmio de tarifa média (R$ 615,99) e curva de compressão tarifária entre Janeiro e Maio/2024.</div>
+</div>
+
+<div class="page-break"></div>
+
+<h3>Questão 26 — Definição e Classificação do Público-Alvo</h3>
+<div class="callout">
+  <b>Público-Alvo Definido:</b> Comitê Executivo de Expansão de Malha da <b>XPTO Aviação Ltda.</b>, composto pelo <b>CEO</b> e pelo <b>Diretor Comercial</b>.<br>
+  <b>Classificação quanto ao nível de conhecimento:</b> <b>Alto conhecimento de negócio (domínio setorial em aviação civil, precificação e competitividade)</b>, porém <b>perfil executivo não técnico em ferramentas de dados/código</b>. Em função desse perfil, a apresentação deve omitir jargões de ETL/DAX, priorizar métricas financeiras diretas (Faturamento, Tarifa Média, Market Share e Capilaridade) e culminar em uma decisão objetiva de alocação de malha e política de preços.
+</div>
+
+<h3>Questão 27 — História com Dados e Recomendação Estratégica (Abertura → Desafio → Ação/Análise → Resolução)</h3>
+<p>A narrativa abaixo aplica a técnica clássica de <b>Storytelling com Dados em 4 atos</b>, guiando o Comitê Executivo da XPTO Aviação Ltda. do contexto de mercado à recomendação concreta sustentada pelos números comprovados no Power BI:</p>
+
+<div class="story-grid">
+  <div class="story-step">
+    <h4>1. Abertura — O Contexto do Mercado (Jan–Mai/2024)</h4>
+    <p>Nos cinco primeiros meses de 2024, o mercado doméstico brasileiro de aviação movimentou <b>R$ 7,20 bilhões</b> e <b>12,43 milhões de passageiros</b>, com tarifa média consolidada de <b>R$ 579,70</b>. Contudo, trata-se de um mercado altamente concentrado: LATAM (40,3%), Azul (35,6%) e GOL (23,8%) detêm juntas <b>99,7%</b> da receita nacional. Para a XPTO Aviação Ltda., que iniciou operações em 2024, crescer exige escolher exatamente onde competir.</p>
+  </div>
+  <div class="story-step accent">
+    <h4>2. Desafio — O Paradoxo da Guerra Tarifária em Maio</h4>
+    <p>Os dados do mês mais recente (Maio/2024) revelam um alerta crítico: embora o número de passageiros tenha crescido <b>+2,57%</b> frente a abril (atingindo 2,86 milhões), o faturamento total do setor <b>encolheu -0,97%</b> (para R$ 1,53 bilhão), pois a tarifa média despencou para <b>R$ 534,32</b>. Nos troncos mais disputados, como a Ponte Aérea Santos Dumont–Congonhas (R$ 418–434 de tarifa média), o excesso de oferta corrói rapidamente as margens.</p>
+  </div>
+  <div class="story-step accent">
+    <h4>3. Ação / Análise — O Que o Benchmarking da AZUL Prova</h4>
+    <p>Ao investigar a persona <b>AZUL (AZU)</b> no dashboard, descobrimos a alavanca de proteção de valor do setor: enquanto a GOL opera 66 destinos com tarifa média de <b>R$ 530,23</b> e entrega apenas 23,8% da receita para 26,0% dos passageiros, a Azul cobre <b>158 destinos</b> (+139% sobre a GOL) e sustenta tarifa média de <b>R$ 615,99</b> (+16,2%), convertendo 33,5% de clientes em <b>35,6% do faturamento nacional</b>. Ainda assim, quando a própria Azul reduziu sua tarifa em 18,9% de janeiro a maio (de R$ 676,86 para R$ 548,68), sua receita recuou -4,83% MoM em Maio mesmo batendo recorde de passageiros (929,7 mil).</p>
+  </div>
+  <div class="story-step action">
+    <h4>4. Resolução — Recomendação Estratégica para a XPTO</h4>
+    <p><b>Recomendação ao Comitê Executivo:</b> Não entrar em disputa frontal por preço nos troncos saturados do eixo Rio–São Paulo. Em vez disso, aprovar um <b>plano de expansão em 10 a 15 rotas regionais/inter-regionais de média densidade</b> (conectando polos do Nordeste, Sul e Centro-Oeste com baixa sobreposição de concorrentes, onde o benchmark da Azul e das regionais PTB/ABJ comprova tarifas de <b>R$ 616 a R$ 779</b>), combinado a uma política de <i>revenue management</i> com piso tarifário na baixa temporada para evitar a armadilha de volume sem receita vista em Maio/2024.</p>
+  </div>
+</div>
+
+<div class="callout" style="margin-top:10px; background:#F4FBF7; border-left-color:#00875A;">
+  <b>Próximo Passo Operacional Sugerido (30 dias):</b> Utilizar o relatório paginado SSRS publicado (Parte 3) em conjunto com a tabela granular do Power BI (Parte 4) para filtrar pares Origem–Destino com tarifa média acima de <b>R$ 600</b> e apenas 1 operadora ativa, gerando a lista prioritária de solicitação de <i>slots</i> e frequências para o 2º semestre de 2024 da XPTO Aviação Ltda.
+</div>
+
+</body>
+</html>
